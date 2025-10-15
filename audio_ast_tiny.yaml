@@ -1,0 +1,35 @@
+seed: 42
+run_name: ast_tiny_ravdess
+device: cuda
+
+data:
+  dataset: RAVDESS
+  train_csv: /content/drive/MyDrive/emotion_data/manifests/audio_train.csv
+  val_csv:   /content/drive/MyDrive/emotion_data/manifests/audio_val.csv
+  test_csv:  /content/drive/MyDrive/emotion_data/manifests/audio_test.csv
+  sample_rate: 16000
+  mel_bins: 128
+  win_length_ms: 25
+  hop_length_ms: 10
+  spec_augment:
+    time_mask_param: 20
+    freq_mask_param: 12
+
+model:
+  name: ast_tiny
+  pretrained: false
+  num_classes: 7  # adjust to your label set
+
+train:
+  epochs: 30
+  batch_size: 32
+  optimizer: adamw
+  lr: 3e-4
+  weight_decay: 0.05
+  scheduler: cosine
+  grad_clip: 1.0
+  early_stop_patience: 5
+
+log:
+  out_dir: experiments/ast_tiny
+  save_best_by: macro_f1

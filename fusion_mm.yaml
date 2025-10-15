@@ -1,0 +1,50 @@
+seed: 42
+run_name: fusion_xattn_ravdess
+device: cuda
+
+data:
+  # Use the same label set order for both modalities
+  vision_val_csv: /content/drive/MyDrive/emotion_data/manifests/vision_val.csv
+  audio_val_csv:  /content/drive/MyDrive/emotion_data/manifests/audio_val.csv
+  fusion_train_manifest: /content/drive/MyDrive/emotion_data/manifests/fusion_train.csv
+  fusion_val_manifest:   /content/drive/MyDrive/emotion_data/manifests/fusion_val.csv
+  fusion_test_manifest:  /content/drive/MyDrive/emotion_data/manifests/fusion_test.csv
+
+vision_backbone:
+  name: vit_tiny_patch16_224
+  pretrained: true
+  embed_dim: 192   # timm vit-tiny default
+  freeze_until: blocks.9  # freeze most layers initially
+
+audio_backbone:
+  name: ast_tiny
+  pretrained: false
+  embed_dim: 192
+  freeze_until: blocks.3
+
+fusion:
+  type: cross_attention
+  layers: 2
+  num_heads: 4
+  hidden_dim: 192
+  modality_dropout: 0.15
+
+classifier:
+  mlp_hidden: 256
+  num_classes: 7
+
+train:
+  epochs: 20
+  batch_size: 32
+  optimizer: adamw
+  lr: 2e-4
+  weight_decay: 0.05
+  scheduler: cosine
+  warmup_epochs: 2
+  joint_finetune_after: 5
+  grad_clip: 1.0
+  early_stop_patience: 5
+
+log:
+  out_dir: experiments/fusion_xattn
+  save_best_by: macro_f1

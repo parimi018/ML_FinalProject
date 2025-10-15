@@ -1,0 +1,32 @@
+seed: 42
+run_name: vit_tiny_ravdess
+device: cuda
+
+data:
+  dataset: RAVDESS
+  train_csv: /content/drive/MyDrive/emotion_data/manifests/vision_train.csv
+  val_csv:   /content/drive/MyDrive/emotion_data/manifests/vision_val.csv
+  test_csv:  /content/drive/MyDrive/emotion_data/manifests/vision_test.csv
+  img_size: 224
+  augment:
+    hflip: true
+    color_jitter: 0.1
+
+model:
+  name: vit_tiny_patch16_224
+  pretrained: true
+  num_classes: 7  # adjust to your label set
+
+train:
+  epochs: 30
+  batch_size: 32
+  optimizer: adamw
+  lr: 3e-4
+  weight_decay: 0.05
+  scheduler: cosine
+  grad_clip: 1.0
+  early_stop_patience: 5
+
+log:
+  out_dir: experiments/vit_tiny
+  save_best_by: macro_f1
